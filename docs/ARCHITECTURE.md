@@ -29,6 +29,9 @@ client → POST /generate → LLM (script) → moderation pass → ElevenLabs (v
 - Script is returned to the client for **preview before TTS** (cost + safety gate).
 - Hard character cap + cost/time estimate before the ElevenLabs charge.
 - Identical scripts are hashed and **cache-served** to avoid duplicate TTS spend.
+- **Segment output (shared with Hypnosis Studio):** `ScriptSource.generate_segments` returns the
+  script as phased segments in the format Hypnosis Studio's render engine consumes — see
+  [segment-script-contract.md](segment-script-contract.md). Not yet served by an endpoint.
 
 ## `AudioSource` abstraction (the key seam)
 A single interface fronts all audio so provider/source swaps are **data, not rewrites**:
