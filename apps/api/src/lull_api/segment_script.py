@@ -140,7 +140,8 @@ def validate(script: Any, *, max_voice_end_s: float | None = MAX_VOICE_END_S) ->
             where = f"segment {seg_id}"
 
         phase = seg.get("phase")
-        if phase not in _PHASE_INDEX:
+        # Imported JSON can carry any type here; an unhashable one would crash the dict lookup.
+        if not isinstance(phase, str) or phase not in _PHASE_INDEX:
             errors.append(f"{where}: unknown phase {phase!r}")
         else:
             phases_present.add(phase)

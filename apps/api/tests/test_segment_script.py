@@ -86,6 +86,8 @@ def test_extra_top_level_keys_are_allowed():
         (lambda s: s["segments"][1].__setitem__("id", "D1"), "duplicate id"),
         (lambda s: s["segments"][1].__setitem__("id", "bad id/../x"), "id must match"),
         (lambda s: s["segments"][1].__setitem__("phase", "outro"), "unknown phase"),
+        (lambda s: s["segments"][1].__setitem__("phase", []), "unknown phase"),
+        (lambda s: s["segments"][1].__setitem__("phase", {"a": 1}), "unknown phase"),
         (lambda s: s["segments"][-1].__setitem__("phase", "induction"), "out of order"),
         (lambda s: s["segments"][2].__setitem__("text", "[soft] hello"), "square-bracket"),
         (lambda s: s["segments"][2].__setitem__("text", "   "), "non-empty string"),
@@ -103,6 +105,13 @@ def test_validator_rejects_contract_breaks(mutate, expected):
     mutate(script)
     errors = ss.validate(script)
     assert any(expected in e for e in errors), errors
+
+
+def test_assert_valid_rejects_unhashable_phase_with_contract_error():
+    script = copy.deepcopy(HS_SCRIPT)
+    script["segments"][1]["phase"] = []
+    with pytest.raises(ss.SegmentScriptError):
+        ss.assert_valid(script)
 
 
 def test_split_phase_block_is_out_of_order():
